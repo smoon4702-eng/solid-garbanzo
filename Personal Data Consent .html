@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Personal Data Consent Form</title>
+  <style>
+    :root{
+      --bg:#f6f8fa;
+      --card:#ffffff;
+      --accent:#0b6efd;
+      --text:#0b1b2b;
+      --muted:#566277;
+      --danger:#d9534f;
+    }
+    body{
+      font-family:"Segoe UI", Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      margin:0;
+      padding:24px;
+    }
+    .container{max-width:900px;margin:0 auto;}
+    header{text-align:center;margin-bottom:18px;}
+    h1{margin:0 0 6px;font-size:1.5rem;}
+    p.lead{margin:0;color:var(--muted);}
+    .card{
+      background:var(--card);
+      padding:18px;
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(23,32,63,0.06);
+      margin-bottom:20px;
+    }
+    form .row{
+      display:flex;
+      gap:12px;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+    label{
+      display:block;
+      font-size:0.9rem;
+      margin-bottom:6px;
+      color:var(--muted);
+    }
+    input[type="text"], input[type="tel"], input[type="email"], textarea, select{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #e2e8f0;
+      border-radius:8px;
+      font-size:1rem;
+      box-sizing:border-box;
+    }
+    .col-1{flex:0 0 100%;}
+    .col-2{flex:0 0 calc(50% - 6px);}
+    .col-3{flex:0 0 calc(33.333% - 8px);}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+    button{
+      padding:10px 14px;
+      border-radius:8px;
+      border:0;
+      cursor:pointer;
+      font-size:0.95rem;
+    }
+    .btn-primary{background:var(--accent);color:#fff;}
+    .btn-ghost{background:transparent;border:1px solid #e6eefc;color:var(--accent);}
+    .btn-danger{background:var(--danger);color:#fff;}
+    table{width:100%;border-collapse:collapse;font-size:0.9rem;}
+    th,td{padding:8px;border-bottom:1px solid #f1f5f9;text-align:left;}
+    th{background:#fbfdff;color:var(--muted);}
+    .note{font-size:0.85rem;color:var(--muted);margin-top:10px;}
+    .signature-area{border:1px dashed #ccc;padding:6px;border-radius:8px;background:#fbfdff;}
+    canvas{width:100%;height:120px;border-radius:6px;background:#fff;}
+    @media (max-width:640px){.col-2,.col-3{flex:0 0 100%;}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Personal Data Consent Form</h1>
+      <p class="lead">Please fill in the fields below, then click "Add Record" to save temporarily. You can export all records as CSV or print.</p>
+    </header>
+
+    <div class="card">
+      <form id="consentForm" onsubmit="return false;">
+        <div class="row">
+          <div class="col-2">
+            <label for="firstName">First Name</label>
+            <input id="firstName" type="text" placeholder="e.g. John" required>
+          </div>
+          <div class="col-2">
+            <label for="lastName">Last Name</label>
+            <input id="lastName" type="text" placeholder="e.g. Smith" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-3">
+            <label for="phone">Phone Number</label>
+            <input id="phone" type="tel" placeholder="+1 555 123 4567" required>
+          </div>
+          <div class="col-3">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="user@example.com">
+          </div>
+          <div class="col-3">
+            <label for="idNumber">ID / Passport Number</label>
+            <input id="idNumber" type="text" placeholder="A1234567 or 123456789">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-1">
+            <label for="address">Address</label>
+            <textarea id="address" rows="2" placeholder="Residential address"></textarea>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-1">
+            <label for="consent">Consent</label>
+            <select id="consent">
+              <option value="Agree">I agree to the use of my personal data</option>
+              <option value="Disagree">I do not agree</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-1">
+            <label>Signature (optional)</label>
+            <div class="signature-area">
+              <canvas id="sigCanvas"></canvas>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn-ghost" id="clearSig">Clear</button>
+                <button type="button" class="btn-ghost" id="saveSig">Save Signature</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="addBtn" class="btn-primary">Add Record</button>
+          <button id="resetForm" class="btn-ghost" type="button">Reset Fields</button>
+          <button id="exportCsv" class="btn-primary" type="button">Export CSV</button>
+          <button id="printBtn" class="btn-ghost" type="button">Print / Save PDF</button>
+        </div>
+
+        <p class="note">Click "Add Record" to insert your entry into the table below. You can add multiple entries then export all as CSV.</p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Saved Records</h2>
+      <table id="recordsTable">
+        <thead>
+          <tr>
+            <th>First</th>
+            <th>Last</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>ID / Passport</th>
+            <th>Address</th>
+            <th>Consent</th>
+            <th>Signature</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div style="margin-top:10px;">
+        <button id="clearAll" class="btn-danger" type="button">Delete All Records</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // signature canvas
+    (function(){
+      const canvas = document.getElementById('sigCanvas');
+      const ctx = canvas.getContext('2d');
+      function fitCanvas(){
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * devicePixelRatio;
+        canvas.height = rect.height * devicePixelRatio;
+        ctx.scale(devicePixelRatio, devicePixelRatio);
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#111827';
+      }
+      fitCanvas();
+      window.addEventListener('resize', fitCanvas);
+
+      let drawing=false, lastX=0,lastY=0;
+      const getPos=e=>{
+        const r=canvas.getBoundingClientRect();
+        if(e.touches&&e.touches.length)e=e.touches[0];
+        return{x:e.clientX-r.left,y:e.clientY-r.top};
+      };
+      const start=e=>{drawing=true;const p=getPos(e);lastX=p.x;lastY=p.y;}
+      const move=e=>{
+        if(!drawing)return;
+        const p=getPos(e);
+        ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();
+        lastX=p.x;lastY=p.y;
+      };
+      const end=()=>drawing=false;
+      canvas.addEventListener('mousedown',start);
+      canvas.addEventListener('mousemove',move);
+      canvas.addEventListener('mouseup',end);
+      canvas.addEventListener('mouseout',end);
+      canvas.addEventListener('touchstart',start,{passive:true});
+      canvas.addEventListener('touchmove',move,{passive:true});
+      canvas.addEventListener('touchend',end);
+
+      document.getElementById('clearSig').onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
+      document.getElementById('saveSig').onclick=()=>{
+        window._pendingSignature = canvas.toDataURL('image/png');
+        alert('Signature saved temporarily and will be added with your record.');
+      };
+    })();
+
+    // form logic
+    (function(){
+      const STORAGE='consent_records_en';
+      let records=JSON.parse(localStorage.getItem(STORAGE)||'[]');
+      const tbody=document.querySelector('#recordsTable tbody');
+      function render(){
+        tbody.innerHTML='';
+        records.forEach((r,i)=>{
+          const tr=document.createElement('tr');
+          tr.innerHTML=`
+            <td>${escape(r.firstName)}</td>
+            <td>${escape(r.lastName)}</td>
+            <td>${escape(r.phone)}</td>
+            <td>${escape(r.email||'')}</td>
+            <td>${escape(r.idNumber||'')}</td>
+            <td>${escape(r.address||'')}</td>
+            <td>${escape(r.consent)}</td>
+            <td>${r.signature?'<img src="'+r.signature+'" style="height:36px;border-radius:4px;"/>':'-'}</td>
+            <td><button data-i="${i}" class="btn-ghost">Delete</button></td>`;
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('button[data-i]').forEach(b=>b.onclick=function(){
+          if(confirm('Delete this record?')){records.splice(this.dataset.i,1);save();}
+        });
+      }
+      function save(){
+        localStorage.setItem(STORAGE,JSON.stringify(records));
+        render();
+      }
+      function escape(s){return (s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+
+      document.getElementById('addBtn').onclick=()=>{
+        const f={};
+        f.firstName=document.getElementById('firstName').value.trim();
+        f.lastName=document.getElementById('lastName').value.trim();
+        f.phone=document.getElementById('phone').value.trim();
+        if(!f.firstName||!f.lastName||!f.phone){alert('Please fill First Name, Last Name, and Phone.');return;}
+        f.email=document.getElementById('email').value.trim();
+        f.idNumber=document.getElementById('idNumber').value.trim();
+        f.address=document.getElementById('address').value.trim();
+        f.consent=document.getElementById('consent').value;
+        f.signature=window._pendingSignature||'';
+        f.createdAt=new Date().toISOString();
+        records.push(f);save();
+        document.getElementById('consentForm').reset();
+        const ctx=document.getElementById('sigCanvas').getContext('2d');
+        ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+        window._pendingSignature='';
+      };
+      document.getElementById('exportCsv').onclick=()=>{
+        if(records.length==0){alert('No records to export.');return;}
+        const header=['firstName','lastName','phone','email','idNumber','address','consent','signature_dataurl','createdAt'];
+        const rows=[header.join(',')];
+        for(const r of records){
+          const vals=header.map(h=>`"${(r[h]||'').replace(/"/g,'""')}"`);
+          rows.push(vals.join(','));
+        }
+        const blob=new Blob([rows.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');
+        a.href=url;a.download='personal_data_consent.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+      document.getElementById('resetForm').onclick=()=>document.getElementById('consentForm').reset();
+      document.getElementById('printBtn').onclick=()=>window.print();
+      document.getElementById('clearAll').onclick=()=>{
+        if(confirm('Delete all records?')){records=[];save();}
+      };
+      render();
+    })();
+  </script>
+</body>
+</html>
